@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aurelia Hotel Services: booking demo</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏨</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo" aria-hidden="true">A</span><span id="brand">Aurelia Hotel Services</span></div>
+    <nav>
+      <a href="#rooms">Rooms</a>
+      <a href="#availability" data-feature="availability-calendar">Availability</a>
+      <a href="#dining" data-feature="dining-tips">Dining</a>
+      <a href="#extras" data-feature="spa-upsell">Spa &amp; extras</a>
+      <button class="btn btn-accent" id="book-now">Book now</button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow" id="tagline"></p>
+      <h1 id="hero-title"></h1>
+      <p class="lead" id="hero-subtitle"></p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="hero-book">Talk to the booking assistant</button>
+        <span class="lang-hint" id="lang-hint" data-feature="multilingual">🌍 Ask me in your language</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="availability" class="panel" data-feature="availability-calendar">
+    <h2>Check availability</h2>
+    <form id="avail-form" class="avail">
+      <label>Check-in <input type="date" id="ci" required></label>
+      <label>Check-out <input type="date" id="co" required></label>
+      <label>Guests <input type="number" id="guests" min="1" max="6" value="2"></label>
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+    <p class="muted" id="avail-result" aria-live="polite"></p>
+  </section>
+
+  <section id="rooms" class="panel">
+    <h2>Our rooms</h2>
+    <div class="grid" id="room-grid"></div>
+  </section>
+
+  <section id="dining" class="panel" data-feature="dining-tips">
+    <h2>Where to eat nearby</h2>
+    <p class="muted">Our concierge's favourites, kept up to date by the hotel team.</p>
+    <div class="grid" id="dining-grid"></div>
+  </section>
+
+  <section id="extras" class="panel" data-feature="spa-upsell">
+    <h2>Spa &amp; extras</h2>
+    <p class="muted">Add any of these to your stay. Just ask the assistant.</p>
+    <div class="grid" id="addon-grid"></div>
+  </section>
+
+  <footer class="footer">
+    <p><strong id="footer-demo"></strong></p>
+    <p id="footer-prepared"></p>
+    <p class="muted">Fictional company · in-memory data · no payments are taken · built and hosted in Azure Container Apps Sandboxes</p>
+  </footer>
+
+  <!-- Booking assistant -->
+  <button class="bubble" id="bubble" aria-label="Open booking assistant" data-feature="chat-widget">💬</button>
+  <aside class="chat" id="chat" aria-label="Booking assistant" hidden>
+    <div class="chat-head">
+      <span>Booking Assistant</span>
+      <button class="icon" id="chat-close" aria-label="Close">✕</button>
+    </div>
+    <div class="chat-log" id="chat-log" aria-live="polite"></div>
+    <div class="chips" data-feature="dining-tips"><button type="button" class="chip" id="chip-dining">🍽️ Where should we eat?</button></div>
+    <form class="chat-input" id="chat-form">
+      <button type="button" class="icon mic" id="mic" aria-label="Speak" data-feature="voice-input" hidden>🎙️</button>
+      <input id="chat-text" autocomplete="off" placeholder="e.g. Sea view for two, next Friday to Sunday">
+      <button class="btn btn-primary" type="submit">Send</button>
+    </form>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

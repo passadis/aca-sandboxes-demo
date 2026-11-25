@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+*.swagger.json
+__pycache__/
+snippets/
+.venv/
+node_modules/
+.claude/settings.local.json
+__*
+
+# local wiring (azd writes it); the template is config/demo.env.example
+config/demo.env
+.azure/

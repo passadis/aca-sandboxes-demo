@@ -1,0 +1,12 @@
+{
+  "id": "demo-bookings-small",
+  "version": "7",
+  "base_disk": "claude",
+  "site_dir": "/app/site",
+  "venv": "/opt/site-venv",
+  "requirements": "site/requirements.txt",
+  "port": 8080,
+  "run": "cd /app/site && /opt/site-venv/bin/python -m uvicorn server:app --host 0.0.0.0 --port 8080",
+  "smoke": "bash /app/smoke.sh",
+  "params": { "rooms": { "min": 1, "max": 20, "default": 8 } }
+}

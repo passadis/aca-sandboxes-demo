@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "company": "Aurelia Hotel Services",
+    "fictional": true,
+    "tagline": "Thoughtful hospitality, effortlessly booked."
+  },
+  "features": {
+    "nl-booking": "Natural-language booking: the guest types or says what they want and the assistant turns it into a booking",
+    "chat-widget": "Floating assistant bubble that opens a chat panel",
+    "availability-calendar": "Room availability calendar",
+    "multilingual": "Assistant understands and replies in the guest's language",
+    "voice-input": "Speech-to-text input in the browser",
+    "dark-mode": "Dark colour theme",
+    "spa-upsell": "Spa treatments and extras (massage, breakfast, transfers) that the booking assistant offers once a room is chosen; the site prices them",
+    "dining-tips": "Restaurant recommendations near the hotel, read live from the hotel's SharePoint list through a Connector Namespace MCP server"
+  },
+  "packs": [
+    {
+      "id": "demo-bookings-small",
+      "name": "Small hotel booking site",
+      "status": "available",
+      "description": "Branded landing page, room gallery, availability and a booking flow driven by an AI booking assistant (chat bubble and 'Book now'). In-memory data, no real payments. Optional spa & extras upsell during booking. Optional dining tips from the hotel's SharePoint list.",
+      "params": {
+        "rooms": {
+          "min": 1,
+          "max": 20,
+          "default": 8
+        }
+      },
+      "features": [
+        "nl-booking",
+        "chat-widget",
+        "availability-calendar",
+        "multilingual",
+        "voice-input",
+        "dark-mode",
+        "spa-upsell",
+        "dining-tips"
+      ],
+      "snapshot": {
+        "name": "pack-demo-bookings-small-v7"
+      }
+    }
+  ]
+}

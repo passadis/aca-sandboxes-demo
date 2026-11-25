@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/Azure/azure-dev/main/schemas/v1.0/azure.yaml.json
+
+name: aca-sandboxes-demo
+metadata:
+  template: aca-sandboxes-demo@1.0.0
+
+infra:
+  provider: bicep
+  path: infra
+  module: main
+
+# No azd "services": Container Apps Sandboxes have no azd host type yet, so the orchestrator and the pack
+# snapshot are deployed by hooks (data plane). Hooks are bash: use Codespaces/the dev container, Linux, macOS,
+# WSL, or Git Bash on Windows.
+hooks:
+  preprovision:
+    shell: sh
+    run: ./hooks/preprovision.sh
+    interactive: true
+    continueOnError: false
+  postprovision:
+    shell: sh
+    run: ./hooks/postprovision.sh
+    interactive: true
+    continueOnError: false
+  predown:
+    shell: sh
+    run: ./hooks/predown.sh
+    continueOnError: true

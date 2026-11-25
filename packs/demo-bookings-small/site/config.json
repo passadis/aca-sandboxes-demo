@@ -1,0 +1,67 @@
+{
+  "demo_id": "DEMO-0000",
+  "prepared_for": "Sample Prospect",
+  "brand": "Aurelia Hotel Services",
+  "tagline": "Thoughtful hospitality, effortlessly booked.",
+  "hero_title": "Your stay, beautifully arranged",
+  "hero_subtitle": "Tell our booking assistant what you need — in your own words.",
+  "greeting": "I am your Booking Assistant, let's find your room!",
+  "languages": [
+    "en"
+  ],
+  "primary_language": "en",
+  "features": [
+    "nl-booking",
+    "chat-widget",
+    "availability-calendar",
+    "spa-upsell",
+    "dining-tips"
+  ],
+  "rooms": 8,
+  "currency": "EUR",
+  "assistant": {
+    "house_rules": [],
+    "perks": []
+  },
+  "theme": {
+    "primary": "#1f4e5f",
+    "accent": "#c8963e",
+    "background": "#fbf8f3",
+    "text": "#1d2327",
+    "dark": false
+  },
+  "addons": [
+    {
+      "id": "SPA-MASSAGE",
+      "name": "Couples massage (60 min)",
+      "price": 140,
+      "unit": "per_stay",
+      "emoji": "💆",
+      "description": "A slow, warm-oil massage for two in our garden treatment room."
+    },
+    {
+      "id": "SPA-THERMAL",
+      "name": "Thermal spa day pass",
+      "price": 35,
+      "unit": "per_person",
+      "emoji": "🧖",
+      "description": "Pool, sauna and steam room, all day."
+    },
+    {
+      "id": "BREAKFAST",
+      "name": "Mediterranean breakfast",
+      "price": 18,
+      "unit": "per_person_night",
+      "emoji": "🥐",
+      "description": "Fresh bread, local cheese, fruit and honey, served on the terrace."
+    },
+    {
+      "id": "TRANSFER",
+      "name": "Airport transfer",
+      "price": 45,
+      "unit": "per_stay",
+      "emoji": "🚐",
+      "description": "A private car waiting at arrivals."
+    }
+  ]
+}
