@@ -371,14 +371,14 @@ def chat(body: ChatIn, request: Request):
         try:
             booking = validate_and_book(b.room_id, b.check_in, b.check_out, b.guests, b.guest_name, b.addons)
             return {"reply": turn.reply, "booking": booking, "language": turn.language}
-        except ValueError as e:
+        except ValueError:
             alt = []
             try:
                 alt = [f"{x['id']} {x['name']} ({x['price']}/night)"
                        for x in available_rooms(_parse_date(b.check_in), _parse_date(b.check_out), max(b.guests, 1))][:3]
             except ValueError:
                 pass
-            msg = f"I couldn't complete that booking: {e}" + (f" Free options: {', '.join(alt)}." if alt else "")
+            msg = "I couldn't complete that booking." + (f" Free options: {', '.join(alt)}." if alt else "")
             return {"reply": msg, "booking": None, "language": turn.language}
     return {"reply": turn.reply, "booking": None, "language": turn.language}
 
