@@ -1,5 +1,6 @@
 # Shared helpers for the azd hooks (sourced, not executed).
 export MSYS_NO_PATHCONV=1   # Git Bash on Windows would rewrite "/subscriptions/..." arguments
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 ACA="${ACA:-aca}"
 command -v "$ACA" >/dev/null 2>&1 || { ACA="$HOME/.aca/bin/aca"; [ -x "$ACA" ] || ACA="$ACA.exe"; }
 # Pin aca to THIS environment (otherwise it uses the region/RG it was last configured with).
@@ -12,7 +13,7 @@ winpath() { command -v cygpath >/dev/null 2>&1 && cygpath -w "$1" || echo "$1"; 
 
 need_tools() {
   command -v az >/dev/null 2>&1 || die "Azure CLI (az) not found: https://learn.microsoft.com/cli/azure/install-azure-cli"
-  command -v python >/dev/null 2>&1 || die "python not found (3.10+), the scripts use it for JSON"
+  { type -P python || type -P python3; } >/dev/null 2>&1 || die "python not found (3.10+), the scripts use it for JSON"
   "$ACA" --version >/dev/null 2>&1 || die "aca CLI not found. Install: curl -fsSL https://aka.ms/aca-cli-install | sh   (Windows: irm https://aka.ms/aca-cli-install-ps | iex)"
   az extension show --name connector-namespace >/dev/null 2>&1 || die "az extension 'connector-namespace' missing. Install: curl -fsSL https://aka.ms/connector-namespace-cli-install | sh   (Windows: irm https://aka.ms/connector-namespace-cli-install-ps | iex)"
   az account show >/dev/null 2>&1 || die "Azure CLI not logged in. Run: az login   (the scripts use the az login, azd uses its own)"

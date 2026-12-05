@@ -4,6 +4,7 @@
 #   ./scripts/teardown.sh            # asks for confirmation
 #   YES=1 ./scripts/teardown.sh      # no prompt
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }   # Git Bash on Windows would rewrite "/subscriptions/..." args

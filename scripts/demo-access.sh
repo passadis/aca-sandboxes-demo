@@ -7,6 +7,7 @@
 # Removing the port makes the URL unroutable; the URL is {sandboxId}--8080.{region}.adcproxy.io, so it comes
 # back identical on unlock. Memory-mode suspend keeps the running site (and its in-memory bookings).
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }

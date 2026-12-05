@@ -8,6 +8,7 @@
 #   ./scripts/admin.sh expire DEMO-0007      # take a LIVE demo down now (sandbox deleted, EXPIRED)
 #   ./scripts/admin.sh replay <responseId>   # re-process a Forms response (idempotent)
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }

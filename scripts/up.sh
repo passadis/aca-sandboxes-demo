@@ -3,6 +3,7 @@
 #   CLAUDE_ORG_NAME="<legal org>" CLAUDE_COUNTRY=GR ./scripts/up.sh
 # Without CLAUDE_ORG_NAME/CLAUDE_COUNTRY the Claude deployment is skipped (Marketplace attestation needed).
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1   # Git Bash on Windows would rewrite "/subscriptions/..." args into "C:/Program Files/Git/..."
 cd "$(dirname "$0")/.."
 

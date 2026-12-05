@@ -2,6 +2,7 @@
 # Deploy (or redeploy) the orchestrator into its sandbox. Idempotent; safe to re-run.
 #   ./scripts/deploy-orchestrator.sh
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] || { echo "config/demo.env missing: run azd up, or copy config/demo.env.example"; exit 1; }

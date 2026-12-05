@@ -2,6 +2,7 @@
 # Bake a pack into a warm sandbox snapshot (ADR-0005). Idempotent per pack version.
 #   ./scripts/bake-pack.sh demo-bookings-small          # FORCE=1 to re-bake the same version
 set -euo pipefail
+type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
 export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 # Environment names first (azd writes config/demo.env): everything below targets that environment.
@@ -23,6 +24,9 @@ TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 GW=""; DINING_ENV=""
 if [ -n "${DINING_MCP:-}" ]; then   # so the bake smoke test can exercise dining-tips (spike S10)
   MCP_ID="/subscriptions/$SUB/resourceGroups/$RG/providers/Microsoft.Web/connectorGateways/${NS:-cn-demo-concierge}/mcpserverconfigs/$DINING_MCP"
+  # The sandbox needs the MCP config linked to its group (the link can disappear, e.g. after a connection change).
+  "$ACA" sandboxgroup connector list --group "$SG" -o json | grep -q "mcpserverconfigs/$DINING_MCP\"" \
+    || "$ACA" sandboxgroup connector add --group "$SG" --connection-id "$MCP_ID" --authorization system >/dev/null
   MCP_URL="$(az rest --method GET --url "https://management.azure.com$MCP_ID?api-version=2026-05-01-preview" --query properties.mcpEndpointUrl -o tsv | tr -d '
 ')"
   GW="\"gatewayConnections\":[{\"resourceId\":\"$MCP_ID\"}],"
