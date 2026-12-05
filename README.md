@@ -102,7 +102,7 @@ compute while a demo is in use. Sandboxes suspend when idle, so an idle deployme
 
 ## 🧠 How it was built
 
-This project was built by an AI engineer (Claude Code) working with a human lead, against a brief that was
+This project was built by Konstantinos [@passadis] and Claude, against a brief that was
 expected to be wrong in places. The paper trail is part of the demo:
 [the brief](docs/BUILD_BRIEF.md) · [the rules the AI worked under](docs/CLAUDE.md) ·
 [where it challenged the brief](docs/CHALLENGE.md) · [decisions (ADRs)](docs/decisions/) ·
