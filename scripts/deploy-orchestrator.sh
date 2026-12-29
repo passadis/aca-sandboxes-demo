@@ -3,7 +3,7 @@
 #   ./scripts/deploy-orchestrator.sh
 set -euo pipefail
 type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
-export MSYS_NO_PATHCONV=1
+. "$(dirname "$0")/winbash.sh"   # Git Bash on Windows: path conversion off, pip-installed az works
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] || { echo "config/demo.env missing: run azd up, or copy config/demo.env.example"; exit 1; }
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }
