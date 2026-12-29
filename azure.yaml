@@ -10,20 +10,37 @@ infra:
   module: main
 
 # No azd "services": Container Apps Sandboxes have no azd host type yet, so the orchestrator and the pack
-# snapshot are deployed by hooks (data plane). Hooks are bash: use Codespaces/the dev container, Linux, macOS,
-# WSL, or Git Bash on Windows.
+# snapshot are deployed by hooks (data plane). The hooks are bash. On Windows, azd runs them through
+# hooks/run-hook.ps1, which finds Git Bash (a bare `bash` there is usually WSL, which can't open C:\ paths).
 hooks:
   preprovision:
-    shell: sh
-    run: ./hooks/preprovision.sh
-    interactive: true
-    continueOnError: false
+    posix:
+      shell: sh
+      run: ./hooks/preprovision.sh
+      interactive: true
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: ./hooks/run-hook.ps1 preprovision; exit $LASTEXITCODE
+      interactive: true
+      continueOnError: false
   postprovision:
-    shell: sh
-    run: ./hooks/postprovision.sh
-    interactive: true
-    continueOnError: false
+    posix:
+      shell: sh
+      run: ./hooks/postprovision.sh
+      interactive: true
+      continueOnError: false
+    windows:
+      shell: pwsh
+      run: ./hooks/run-hook.ps1 postprovision; exit $LASTEXITCODE
+      interactive: true
+      continueOnError: false
   predown:
-    shell: sh
-    run: ./hooks/predown.sh
-    continueOnError: true
+    posix:
+      shell: sh
+      run: ./hooks/predown.sh
+      continueOnError: true
+    windows:
+      shell: pwsh
+      run: ./hooks/run-hook.ps1 predown; exit $LASTEXITCODE
+      continueOnError: true
