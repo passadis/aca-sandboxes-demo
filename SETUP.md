@@ -33,15 +33,18 @@ optional SharePoint restaurant tips, day-to-day commands and troubleshooting.
 
 ```bash
 azd init --template passadis/aca-sandboxes-demo
-# aca CLI:             curl -fsSL https://aka.ms/aca-cli-install | sh
-# connector-namespace: curl -fsSL https://aka.ms/connector-namespace-cli-install | sh
+# aca CLI (macOS/Linux): curl -fsSL https://aka.ms/aca-cli-install | sh
+# connector-namespace az extension (any OS, also PowerShell):
+az extension add --upgrade --yes --source https://github.com/Azure/Connectors/releases/download/v1.0.0b33/connector_namespace-1.0.0b33-py3-none-any.whl
 az login
 azd config set auth.useAzCliAuth true
 azd up
 ```
 
-> **Windows:** the hooks are bash. Run azd from **Git Bash** or WSL (PowerShell installers:
-> `irm https://aka.ms/aca-cli-install-ps | iex`, `irm https://aka.ms/connector-namespace-cli-install-ps | iex`).
+> **Windows:** the hooks are bash. Run azd from **Git Bash** or WSL. Install the aca CLI from PowerShell with
+> `irm https://aka.ms/aca-cli-install-ps | iex`, and the connector-namespace extension with the `az extension add`
+> command above. (Don't use `irm https://aka.ms/connector-namespace-cli-install-ps | iex`: that script currently
+> starts with a byte-order mark, so PowerShell fails with "Unexpected attribute 'CmdletBinding'".)
 
 ### What `azd up` asks and does
 
