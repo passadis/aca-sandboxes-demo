@@ -3,7 +3,7 @@
 #   ./scripts/bake-pack.sh demo-bookings-small          # FORCE=1 to re-bake the same version
 set -euo pipefail
 type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
-export MSYS_NO_PATHCONV=1
+. "$(dirname "$0")/winbash.sh"   # Git Bash on Windows: path conversion off, pip-installed az works
 cd "$(dirname "$0")/.."
 # Environment names first (azd writes config/demo.env): everything below targets that environment.
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }

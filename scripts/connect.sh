@@ -4,7 +4,7 @@
 #   WAIT=1 ./scripts/connect.sh   # also wait (up to 20 min) until you've consented to all of them
 # Consent is a human step by design: each link signs you in and grants the connection access to your account.
 set -euo pipefail
-export MSYS_NO_PATHCONV=1
+. "$(dirname "$0")/winbash.sh"   # Git Bash on Windows: path conversion off, pip-installed az works
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] && [ -z "${RG:-}" ] && { set -a; . config/demo.env; set +a; }
 SUB="${SUB:-$(az account show --query id -o tsv | tr -d '\r')}"

@@ -5,7 +5,7 @@
 #   YES=1 ./scripts/teardown.sh      # no prompt
 set -euo pipefail
 type -P python >/dev/null 2>&1 || python() { python3 "$@"; }   # macOS and many Linux distros only have python3
-export MSYS_NO_PATHCONV=1
+. "$(dirname "$0")/winbash.sh"   # Git Bash on Windows: path conversion off, pip-installed az works
 cd "$(dirname "$0")/.."
 [ -f config/demo.env ] && { set -a; . config/demo.env; set +a; }   # Git Bash on Windows would rewrite "/subscriptions/..." args
 SUB="${SUB:-$(az account show --query id -o tsv | tr -d '\r')}"
