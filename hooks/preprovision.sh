@@ -38,8 +38,14 @@ step "Resource group $RG and sandbox group $SG ($LOC)"
 az group create -n "$RG" -l "$LOC" --tags project=demo-concierge "azd-env-name=$AZURE_ENV_NAME" -o none
 tmp="$(mktemp)"
 printf '{"location":"%s","tags":{"project":"demo-concierge","azd-env-name":"%s"},"identity":{"type":"SystemAssigned"}}' "$LOC" "$AZURE_ENV_NAME" > "$tmp"
-az rest --method PUT --headers Content-Type=application/json \
-  --url "https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.App/sandboxGroups/$SG?api-version=2026-02-01-preview" \
-  --body "@$(winpath "$tmp")" -o none
+SG_URL="https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.App/sandboxGroups/$SG?api-version=2026-02-01-preview"
+az rest --method PUT --headers Content-Type=application/json --url "$SG_URL" --body "@$(winpath "$tmp")" -o none
 rm -f "$tmp"
+# Bicep references the sandbox group as `existing`: make sure it's really there before provisioning.
+for _ in $(seq 1 24); do
+  st="$(az rest --method GET --url "$SG_URL" --query properties.provisioningState -o tsv 2>/dev/null | tr -d '\r' || true)"
+  case "$st" in Succeeded) break ;; Failed|Canceled) die "sandbox group $SG: $st" ;; esac
+  sleep 5
+done
+[ "$st" = Succeeded ] || die "sandbox group $SG in $RG isn't ready after 2 minutes (state: ${st:-not found})"
 echo "  ✓ ready; Bicep runs next (namespace, connections, roles, Foundry + Claude)"
