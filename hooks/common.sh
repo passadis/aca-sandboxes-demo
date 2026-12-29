@@ -15,7 +15,7 @@ need_tools() {
   command -v az >/dev/null 2>&1 || die "Azure CLI (az) not found: https://learn.microsoft.com/cli/azure/install-azure-cli"
   { type -P python || type -P python3; } >/dev/null 2>&1 || die "python not found (3.10+), the scripts use it for JSON"
   "$ACA" --version >/dev/null 2>&1 || die "aca CLI not found. Install: curl -fsSL https://aka.ms/aca-cli-install | sh   (Windows: irm https://aka.ms/aca-cli-install-ps | iex)"
-  az extension show --name connector-namespace >/dev/null 2>&1 || die "az extension 'connector-namespace' missing. Install: curl -fsSL https://aka.ms/connector-namespace-cli-install | sh   (Windows: irm https://aka.ms/connector-namespace-cli-install-ps | iex)"
+  az extension show --name connector-namespace >/dev/null 2>&1 || die "az extension 'connector-namespace' missing. Install (any OS): az extension add --upgrade --yes --source https://github.com/Azure/Connectors/releases/download/v1.0.0b33/connector_namespace-1.0.0b33-py3-none-any.whl"
   az account show >/dev/null 2>&1 || die "Azure CLI not logged in. Run: az login   (the scripts use the az login, azd uses its own)"
   if [ -n "${AZURE_SUBSCRIPTION_ID:-}" ]; then az account set --subscription "$AZURE_SUBSCRIPTION_ID" || die "az can't select subscription $AZURE_SUBSCRIPTION_ID"; fi
 }
