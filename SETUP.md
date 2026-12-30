@@ -107,6 +107,7 @@ azd hooks run postprovision
 | Failure-path demo: break the next build on purpose | `./scripts/admin.sh fault` · `unfault` |
 | Take every demo URL offline (and pause the Form trigger) / back online, same URLs | `./scripts/demo-access.sh lock` · `unlock` · `status` |
 | Orchestrator logs | `aca sandbox exec -l role=orchestrator -c 'tail -50 /data/orchestrator.log'` |
+| Browse, open a shell in, or clean up any sandbox from VS Code | [ACA Sandbox Runner](https://marketplace.visualstudio.com/items?itemName=KonstantinosPassadis.aca-sandbox-runner) extension → **ACA Sandbox: Select Sandbox Group…** → your `sg-…` group |
 | Unit tests | `uv run --no-project --with-requirements orchestrator/requirements.txt --with pytest pytest orchestrator/tests -q` |
 | **Remove everything** | `azd down --purge` |
 

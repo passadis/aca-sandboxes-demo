@@ -93,6 +93,31 @@ Diagrams, identity matrix and threat model: **[docs/ARCHITECTURE.md](docs/ARCHIT
 The full run-sheet, including failure paths (reject, ambiguous request, prompt injection, build failure → retry):
 **[docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md)**.
 
+## 🧰 Bonus: see and manage the sandboxes from VS Code
+
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=KonstantinosPassadis.aca-sandbox-runner"><img src="https://img.shields.io/badge/VS%20Code-ACA%20Sandbox%20Runner-0078d4?style=for-the-badge&logo=visualstudiocode&logoColor=white" alt="ACA Sandbox Runner for VS Code"></a>
+  <br>
+  <img src="https://vsmarketplacebadges.dev/version-short/KonstantinosPassadis.aca-sandbox-runner.svg" alt="Marketplace version">
+  <img src="https://img.shields.io/badge/price-free-2ea44f" alt="Free">
+  <img src="https://img.shields.io/badge/status-preview-orange" alt="Preview">
+</p>
+
+Every demo in this template is a sandbox. **[ACA Sandbox Runner](https://marketplace.visualstudio.com/items?itemName=KonstantinosPassadis.aca-sandbox-runner)**,
+a free VS Code extension by the same author (preview), puts that sandbox group in your editor:
+
+| | With the extension | Handy here for |
+|---|---|---|
+| 🖥️ | **Open Terminal in Sandbox** | a shell in the orchestrator or a demo builder, no `aca sandbox exec` needed |
+| 📂 | **Open Sandbox Files in Explorer** | browse a built demo site, or the orchestrator's `/data` and its log |
+| 🌐 | **Open Sandbox Port in Browser** | look at a site before you approve it in Teams |
+| 🧹 | **Clean Up Sandboxes in Group** | state, labels, ports and size of every sandbox, and delete the ones you pick |
+| ▶️ | **Run Selection or File in Sandbox** · Copilot tool `#acaSandbox` | try code (or AI-generated code) in an isolated sandbox instead of on your machine |
+
+Sign in with the same `az login`, then **ACA Sandbox: Select Sandbox Group…** and pick the `sg-…` group that
+`azd up` created. `azd up` already gives you the *Container Apps SandboxGroup Data Owner* role it needs. In
+Codespaces the extension is preinstalled.
+
 ## 🔒 How it stays credential-free
 
 - **Microsoft 365** calls use Connector Namespace connections; the sandbox proxy adds the auth, so code holds no tokens.

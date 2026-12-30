@@ -11,6 +11,7 @@
     "vscode": {
       "extensions": [
         "ms-azuretools.azure-dev",
+        "KonstantinosPassadis.aca-sandbox-runner",
         "ms-azuretools.vscode-bicep",
         "ms-python.python",
         "redhat.vscode-yaml"
