@@ -25,6 +25,37 @@ pick FORM_ID "form" list_forms "Aurelia Hotel Services" \
 APPROVERS="${APPROVERS:-${AZURE_PRINCIPAL_ID:-$(az ad signed-in-user show --query id -o tsv | tr -d '\r')}}"
 echo "  ✓ approvers: ${APPROVERS} (change with: azd env set APPROVERS <oid1,oid2>)"
 
+step "Optional: restaurant tips from SharePoint (an MCP server in this Connector Namespace)"
+MCP_API="https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$RG/providers/Microsoft.Web/connectorGateways/$NS/mcpserverconfigs"
+# "name<TAB>name (site)" for each SharePoint MCP server; $1 = a name prints only that server's pinned site URL
+list_sp_mcp() {
+  az rest --method GET --url "$MCP_API?api-version=$API_CN" -o json | python -c '
+import json, sys
+for c in json.load(sys.stdin).get("value", []):
+    for k in c["properties"].get("connectors", []):
+        if k.get("name") != "sharepointonline": continue
+        site = next((p.get("value") for o in k.get("operations", []) for p in o.get("userParameters", [])
+                     if p.get("name") == "dataset"), "")
+        n = c["name"]
+        if len(sys.argv) > 1:
+            if n == sys.argv[1]: print(site)
+        else:
+            print(n + "\t" + n + " (" + (site or "no site set") + ")")' "$@"
+}
+if [ "${DINING_MCP:-}" = none ]; then
+  DINING_MCP=""; echo "  – off (DINING_MCP=none; to turn on: azd env set DINING_MCP \"\" and re-run)"
+elif [ -z "${DINING_MCP:-}" ] && [ -z "$(list_sp_mcp | tr -d '\r')" ]; then
+  echo "  – not set up (optional). To add it: create the SharePoint MCP server (samples/README.md), then: azd hooks run postprovision"
+else
+  pick DINING_MCP "SharePoint MCP server" list_sp_mcp
+  if [ -z "${DINING_SITE:-}" ]; then
+    DINING_SITE="$(list_sp_mcp "$DINING_MCP" | tr -d '\r')"
+    [ -n "$DINING_SITE" ] || die "MCP server $DINING_MCP has no Site Address: set it in the portal (samples/README.md step 3), or azd env set DINING_SITE <url>"
+    azd env set DINING_SITE "$DINING_SITE" >/dev/null
+  fi
+  echo "  ✓ site $DINING_SITE · list ${DINING_LIST:-Restaurants}"
+fi
+
 step "config/demo.env (IDs only, gitignored)"
 cat > config/demo.env <<EOF
 # Written by hooks/postprovision.sh from azd environment '$AZURE_ENV_NAME'. IDs only, no secrets.
@@ -54,5 +85,5 @@ step "Orchestrator (sandbox, code, ports, Forms trigger)"
 echo
 echo "✅ Demo Concierge is live. Submit your Form and watch your Teams channel."
 echo "   Operate: ./scripts/admin.sh demos | sweep | expire <DEMO-id>   ·   pause: ./scripts/demo-access.sh lock"
-[ -z "${DINING_MCP:-}" ] && echo "   Optional dining tips: see samples/README.md, then azd env set DINING_MCP/DINING_SITE ... and azd hooks run postprovision"
+[ -z "${DINING_MCP:-}" ] && echo "   Optional restaurant tips: create the SharePoint MCP server (samples/README.md), then azd hooks run postprovision"
 exit 0

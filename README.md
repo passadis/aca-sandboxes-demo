@@ -32,7 +32,7 @@ URL and emails the link. Each demo sleeps when idle, wakes in under a second, an
 1. 📝 **Duplicate the [demo request form](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)** (one click). `azd up` wires its trigger to this form.
 2. 💬 **Create a Teams channel for the approval cards**, for example `Demo builds`, in a team you belong to.
 3. 🍽️ *Optional:* create the SharePoint `Restaurants` list from [samples/restaurants.csv](samples/restaurants.csv)
-   for the dining tips ([samples/README.md](samples/README.md)).
+   for the restaurant tips (see "Optional: restaurant tips" below).
 
 **Then deploy:**
 
@@ -51,6 +51,19 @@ in its name and the form titled "Aurelia Hotel Services" are preselected. Everyt
 
 **You need:** an Azure subscription with pay-as-you-go billing, and a Microsoft 365 work account with Teams, Forms and
 Exchange Online.
+
+### 🍽️ Optional: restaurant tips from SharePoint (MCP)
+
+The demo sites can recommend restaurants near the hotel, read live from a SharePoint list through a **SharePoint MCP
+server** in the Connector Namespace. Skip it and everything else works; add it any time:
+
+| When | Step |
+|---|---|
+| Before or after `azd up` | Create the `Restaurants` list from [samples/restaurants.csv](samples/restaurants.csv) (SharePoint: **New → List → From CSV**) |
+| After `azd up` | In [connectors.azure.com](https://connectors.azure.com), open the namespace `azd up` created (`cn-<env>`) and create a **SharePoint MCP server** pinned to that list ([samples/README.md](samples/README.md), steps 2–5) |
+| Then | `azd hooks run postprovision`: it finds the MCP server, reads the site from it and wires it in. Nothing else to set |
+
+Turn it off again with `azd env set DINING_MCP none` and `azd hooks run postprovision`.
 
 📘 **Full setup, operations and troubleshooting: [SETUP.md](SETUP.md)**
 

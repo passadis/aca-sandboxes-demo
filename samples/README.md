@@ -16,7 +16,7 @@ invented** for this demo; any resemblance to a real business is coincidental.
 ### Turn it into the SharePoint list and MCP server (optional feature)
 
 1. In a SharePoint site you own: **New → List → From CSV**, upload `restaurants.csv`, name the list `Restaurants`.
-2. In the Connector Namespaces portal (connectors.azure.com), open the namespace `azd up` created:
+2. After `azd up`, in the Connector Namespaces portal (connectors.azure.com), open the namespace it created (`cn-<env>`):
    **MCP connectors → Create → Configurable → SharePoint**, sign in, enable only **Get items**.
 3. **Configure inputs**: set **Site Address**, **List Name**, **Top Count** (50) and **Limit Columns by View**
    ("All Items") to **User** with your values. The agent can then only filter or sort this one list, and the view
@@ -25,3 +25,5 @@ invented** for this demo; any resemblance to a real business is coincidental.
 5. Column mapping: SharePoint keeps `Title` for the first column and usually names the others `field_1…field_4`.
    The default `DINING_COLUMNS=name=Title,rating=field_1,cuisine=field_2,price=field_3,distance=field_4` matches
    that. If your list uses other internal names, change it in the azd environment.
+6. Run `azd hooks run postprovision`. It finds the MCP server in the namespace, reads the site from step 3 and wires
+   the feature in (`DINING_MCP`, `DINING_SITE`); new demos show the restaurant tips.
