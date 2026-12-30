@@ -27,22 +27,30 @@ URL and emails the link. Each demo sleeps when idle, wakes in under a second, an
 
 ## 🚀 Quick deploy
 
+**First, in Microsoft 365** (signed in with the work account you'll deploy with; `azd up` needs these to exist):
+
+1. 📝 **Duplicate the [demo request form](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)** (one click). `azd up` wires its trigger to this form.
+2. 💬 **Create a Teams channel for the approval cards**, for example `Demo builds`, in a team you belong to.
+3. 🍽️ *Optional:* create the SharePoint `Restaurants` list from [samples/restaurants.csv](samples/restaurants.csv)
+   for the dining tips ([samples/README.md](samples/README.md)).
+
+**Then deploy:**
+
 ```bash
 azd init --template passadis/aca-sandboxes-demo
-az login                                  # your Microsoft 365 work account
+az login                                  # the same Microsoft 365 work account
 azd config set auth.useAzCliAuth true     # azd reuses the az login
 azd up
 ```
 
 Or click **Open in GitHub Codespaces** above: every tool is preinstalled, so you only run the last three commands.
 
-`azd up` asks for a region, your legal organization name and country (Claude Marketplace attestation), shows three
-sign-in links (Forms, Teams, Outlook), and lets you pick your Teams channel and Form. Everything else is automatic.
+`azd up` asks for a region and your legal organization name and country (Claude Marketplace attestation), shows three
+sign-in links (Forms, Teams, Outlook), then lists your teams, channels and forms to pick from: a channel with "demo"
+in its name and the form titled "Aurelia Hotel Services" are preselected. Everything else is automatic.
 
-**You need:** an Azure subscription with pay-as-you-go billing, a Microsoft 365 work account with Teams, Forms and
-Exchange Online, and a copy of the
-[demo request form](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)
-(one click to duplicate).
+**You need:** an Azure subscription with pay-as-you-go billing, and a Microsoft 365 work account with Teams, Forms and
+Exchange Online.
 
 📘 **Full setup, operations and troubleshooting: [SETUP.md](SETUP.md)**
 
