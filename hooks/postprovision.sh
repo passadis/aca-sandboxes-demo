@@ -14,9 +14,14 @@ step "Connections: OAuth consent (open each link, sign in, accept) and attach to
 WAIT=1 ./scripts/connect.sh
 
 step "Microsoft 365 wiring (never guessed: you pick)"
-pick TEAM_ID "team" "$(invoke dc-teams /beta/me/joinedTeams | rows)"
-pick CHANNEL_ID "channel" "$(invoke dc-teams "/beta/groups/$TEAM_ID/channels" | rows)"
-pick FORM_ID "form" "$(invoke dc-forms /formapi/api/forms | rows)" "Aurelia Hotel Services"
+list_teams()    { invoke dc-teams /beta/me/joinedTeams | rows; }
+list_channels() { invoke dc-teams "/beta/groups/$TEAM_ID/channels" | rows; }
+list_forms()    { invoke dc-forms /formapi/api/forms | rows; }
+pick TEAM_ID "team" list_teams
+pick CHANNEL_ID "channel" list_channels "demo" \
+  "A dedicated channel such as \"Demo builds\" keeps the approval cards out of General. Create one in Teams, then press r (or pick one above)."
+pick FORM_ID "form" list_forms "Aurelia Hotel Services" \
+  "No form titled \"Aurelia Hotel Services\" yet. Duplicate the template with this same work account, then press r: $FORM_TEMPLATE"
 APPROVERS="${APPROVERS:-${AZURE_PRINCIPAL_ID:-$(az ad signed-in-user show --query id -o tsv | tr -d '\r')}}"
 echo "  ✓ approvers: ${APPROVERS} (change with: azd env set APPROVERS <oid1,oid2>)"
 

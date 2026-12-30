@@ -34,30 +34,45 @@ invoke() {
 # JSON from invoke → "id<TAB>name" lines
 rows() { python -c "import json,sys; b=json.load(sys.stdin)['response']['body']; v=b if isinstance(b,list) else b.get('value',[]); [print(f'{x[\"id\"]}\t{x.get(\"displayName\") or x.get(\"title\")}') for x in v]"; }
 
-# pick VAR "what" "<id\tname lines>" [preferred-name-regex]
-# Never guesses: keeps an existing value, takes the preferred or only match, else asks (or explains how to set it).
+FORM_TEMPLATE="https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y"
+
+# pick VAR "what" <list-function> [preferred-name-regex] [hint shown when nothing matches it]
+# Never guesses: keeps an existing value; takes the one entry whose name matches the preferred pattern (or, with no
+# pattern, the only entry); otherwise lists and asks, where r re-reads the list (create the missing form or channel,
+# then press r). Without a terminal it explains how to set the value instead.
 pick() {
-  local var="$1" what="$2" lines="$3" pref="${4:-}" choice="" n i
-  if [ -n "${!var:-}" ]; then echo "  ✓ $var already set"; return; fi
-  n="$(printf '%s\n' "$lines" | grep -c . || true)"
-  [ "$n" -gt 0 ] || die "no $what found for this account"
-  if [ -n "$pref" ]; then
-    local m; m="$(printf '%s\n' "$lines" | grep -i -E "$pref" || true)"
-    [ "$(printf '%s\n' "$m" | grep -c . || true)" = "1" ] && choice="$m"
-  fi
-  [ -z "$choice" ] && [ "$n" = "1" ] && choice="$lines"
-  if [ -z "$choice" ]; then
-    printf '%s\n' "$lines" | awk -F'\t' '{printf "     %2d) %s\n", NR, $2}'
-    if [ -t 0 ]; then
-      read -r -p "  Pick the $what [1-$n]: " i
-      choice="$(printf '%s\n' "$lines" | sed -n "${i}p")"
-      [ -n "$choice" ] || die "invalid choice"
-    else
-      printf '%s\n' "$lines" | awk -F'\t' '{printf "     %s  %s\n", $1, $2}'
+  local var="$1" what="$2" fetch="$3" pref="${4:-}" hint="${5:-}" lines m n i id name choice=""
+  if [ -n "${!var:-}" ]; then echo "  ✓ $var already set (to choose again: azd env set $var \"\" and re-run)"; return; fi
+  while :; do
+    lines="$("$fetch" | tr -d '\r')"
+    n="$(printf '%s\n' "$lines" | grep -c . || true)"
+    m=""
+    if [ -n "$pref" ]; then
+      while IFS=$'\t' read -r id name; do
+        [ -n "$id" ] && printf '%s\n' "$name" | grep -qiE "$pref" && m="$m$id"$'\t'"$name"$'\n'
+      done <<< "$lines"
+      m="${m%$'\n'}"
+      [ "$(printf '%s' "$m" | grep -c . || true)" = 1 ] && { choice="$m"; break; }
+    elif [ "$n" = 1 ]; then
+      choice="$lines"; break
+    fi
+    if [ "$n" -gt 0 ]; then printf '%s\n' "$lines" | awk -F'\t' 'NF {printf "     %2d) %s\n", NR, $2}'
+    else echo "     (no $what found for this account)"; fi
+    [ -n "$hint" ] && [ -z "$m" ] && echo "  ! $hint"
+    if [ ! -t 0 ]; then
+      printf '%s\n' "$lines" | awk -F'\t' 'NF {printf "     %s  %s\n", $1, $2}'
       die "pick the $what: azd env set $var <id>   then: azd hooks run postprovision"
     fi
-  fi
-  local id="${choice%%$'\t'*}"
+    read -r -p "  Pick the $what [1-$n], or r to refresh the list: " i || die "no answer; set it with: azd env set $var <id>"
+    case "$i" in
+      ''|r|R) continue ;;
+      *[!0-9]*) echo "  invalid choice"; continue ;;
+    esac
+    choice="$(printf '%s\n' "$lines" | sed -n "${i}p")"
+    [ -n "$choice" ] && break
+    echo "  invalid choice"
+  done
+  id="${choice%%$'\t'*}"
   azd env set "$var" "$id" >/dev/null
   printf -v "$var" '%s' "$id"
   echo "  ✓ $var → ${choice#*$'\t'}"

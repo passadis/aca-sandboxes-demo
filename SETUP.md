@@ -10,13 +10,25 @@ optional SharePoint restaurant tips, day-to-day commands and troubleshooting.
 - **Microsoft 365 work account** with Teams, Forms and Exchange Online (a
   [Microsoft 365 developer tenant](https://developer.microsoft.com/microsoft-365/dev-program) works; personal accounts
   aren't supported). The Teams **Workflows** app must be allowed in the tenant.
-- A **Teams channel** for the approval cards.
-- **The demo request form**: duplicate it in one click from the
-  [form template](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)
-  ("Aurelia Hotel Services – Demo request").
 - **Tools**, already installed in Codespaces / the dev container: Azure CLI + Bicep, Azure Developer CLI, the `aca` CLI,
   the `connector-namespace` az extension, Python 3.10+, bash. On Windows: Git for Windows (for Git Bash) and
   PowerShell 7.
+
+## ✅ Before you deploy: prepare Microsoft 365
+
+Sign in with the **same work account** you'll use for `az login` and the consent links, then:
+
+| # | What | Why |
+|---|---|---|
+| 1 | 📝 **Duplicate the [demo request form](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)** ("Aurelia Hotel Services – Demo request"; one click) | The Forms trigger fires on new responses to this form. `azd up` preselects it by its title. |
+| 2 | 💬 **Create a Teams channel for the approval cards**, e.g. `Demo builds`, in a team you belong to | Every build posts an approval card there. A channel with "demo" in its name is preselected, so the cards stay out of General. |
+| 3 | 🍽️ *Optional:* **SharePoint list** `Restaurants` from [samples/restaurants.csv](samples/restaurants.csv) (step 1 in [samples/README.md](samples/README.md)) | Restaurant tips on the demo sites. The MCP server for it is created after `azd up`, in the Connector Namespace it makes (see "Optional: restaurant tips" below). |
+
+**Why `azd up` can't ask for these IDs up front:** it reads your teams, channels and forms through the Teams and
+Forms connections, which only exist (and work) after provisioning and your consent. So the hook asks right after the
+consent links. If something is missing at that point, create it in the browser and press **r** to re-read the list;
+nothing has to be restarted. If you already know the IDs (from an earlier deployment: `./scripts/list-ids.sh` prints them), set them beforehand
+with `azd env set TEAM_ID|CHANNEL_ID|FORM_ID <id>` and the hook won't ask.
 
 ## 🚀 Deploy
 
@@ -60,7 +72,7 @@ azd up
 | Resource group, sandbox group | | ✅ |
 | Connector Namespace, Forms/Teams/Outlook connections, access policies, roles, Foundry + Claude | | ✅ Bicep |
 | **OAuth consent** for Forms, Teams, Outlook | open the 3 printed links and sign in (Forms: read responses · Teams: post cards as the Workflows bot · Outlook: send the demo email) | waits until all 3 are connected |
-| Teams team and channel, your Form | pick from a list (your duplicated form is preselected) | |
+| Teams team and channel, your Form | pick from a list (a channel with "demo" in its name and the form titled "Aurelia Hotel Services" are preselected; **r** re-reads the list) | |
 | Approvers | | you (the deploying user); add more with `azd env set APPROVERS <oid1,oid2>` |
 | Pack snapshot (warm builder image + live smoke test) | | ✅ ~2 min |
 | Orchestrator sandbox, ports, Forms trigger | | ✅ |
@@ -68,13 +80,16 @@ azd up
 Re-run only the post-provision part any time with `azd hooks run postprovision`. Without a terminal (CI), set
 `TEAM_ID`, `CHANNEL_ID`, `FORM_ID`, `CLAUDE_ORG_NAME` and `CLAUDE_COUNTRY` with `azd env set` first.
 
+To change a pick later: `azd env set CHANNEL_ID ""` (or `TEAM_ID`, `FORM_ID`), then `azd hooks run postprovision`; it
+asks again, repoints the Forms trigger and redeploys the orchestrator (demos and their data are kept).
+
 `config/demo.env` (gitignored) holds the IDs of the environment that last ran post-provision; the scripts below
 act on that environment.
 
 ## 🍽️ Optional: restaurant tips from SharePoint (MCP)
 
-Create a SharePoint list from [samples/restaurants.csv](samples/restaurants.csv) and a SharePoint MCP server in the
-Connector Namespace portal (steps in **[samples/README.md](samples/README.md)**), then:
+After `azd up`: with the `Restaurants` list in place (step 3 of "Before you deploy"), create a SharePoint MCP server in
+the Connector Namespace portal (steps 2–5 in **[samples/README.md](samples/README.md)**), then:
 
 ```bash
 azd env set DINING_MCP <mcp-config-name>
@@ -101,6 +116,10 @@ azd hooks run postprovision
 |---|---|
 | `azd and az are signed in as different users` | `azd config set auth.useAzCliAuth true`, or sign both in with the same work account |
 | Windows: `/bin/bash: C:/…/hooks/preprovision.sh: No such file or directory` | an older copy of the template ran the hooks with WSL's `bash`; get the current `azure.yaml` and `hooks/run-hook.ps1`, or run `azd up` from Git Bash |
+| Deploy output shows `Warning: Failed to create access policy for 'dc-…' … (HTTP 500)` | harmless. Bicep already gave the sandbox group an access policy on each connection; the `aca` CLI tries to add a duplicate when it attaches the connection and the service rejects it with a 500. The next line, "connected, attached now", is what counts |
+| azd warns `Role assignment permissions at the target scopes were not verified` | harmless. azd only checks your rights at subscription scope; the template's role assignments are on the resource group and its resources. Owner (or User Access Administrator) on the subscription covers them |
+| Deploy output shows `local cards: 404` | expected: the deploy script probes the cards port with an unknown path, and any answer means the service is up |
+| Wrong team, channel or form picked (e.g. `FORM_ID → Untitled form`) | duplicate the form / create the channel, then `azd env set FORM_ID ""` (or `CHANNEL_ID`, `TEAM_ID`) and `azd hooks run postprovision` |
 | `aca CLI not found` / `connector-namespace missing` | install them (Prerequisites), or use Codespaces |
 | Consent link opens but nothing happens | sign in with the same work account; the browser lands on microsoft.com when done, then `azd hooks run postprovision` |
 | No card in Teams | Teams Workflows allowed? Right channel picked? `./scripts/demo-access.sh status` shows whether the Form trigger is enabled |
