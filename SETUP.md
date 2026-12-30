@@ -22,7 +22,7 @@ Sign in with the **same work account** you'll use for `az login` and the consent
 |---|---|---|
 | 1 | 📝 **Duplicate the [demo request form](https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=UEzeNc19cUiGhWF4nAF9otUBsRHdliVNrWg4tU3pN79UM0tURlZZRlJUSzJIVlRGTzdFSE5KUVRMSS4u&sharetoken=dkRNbAHMYFav6koueA4y)** ("Aurelia Hotel Services – Demo request"; one click) | The Forms trigger fires on new responses to this form. `azd up` preselects it by its title. |
 | 2 | 💬 **Create a Teams channel for the approval cards**, e.g. `Demo builds`, in a team you belong to | Every build posts an approval card there. A channel with "demo" in its name is preselected, so the cards stay out of General. |
-| 3 | 🍽️ *Optional:* **SharePoint list** `Restaurants` from [samples/restaurants.csv](samples/restaurants.csv) (step 1 in [samples/README.md](samples/README.md)) | Restaurant tips on the demo sites. The MCP server for it is created after `azd up`, in the Connector Namespace it makes (see "Optional: restaurant tips" below). |
+| 3 | 🍽️ *Optional:* **SharePoint list** `Restaurants` from [samples/restaurants.csv](samples/restaurants.csv) (step 1 in [samples/README.md](samples/README.md)) | Restaurant tips on the demo sites. The MCP server for it is created after `azd up`, in the Connector Namespace it makes; post-provision then finds it (see "Optional: restaurant tips" below). |
 
 **Why `azd up` can't ask for these IDs up front:** it reads your teams, channels and forms through the Teams and
 Forms connections, which only exist (and work) after provisioning and your consent. So the hook asks right after the
@@ -88,14 +88,26 @@ act on that environment.
 
 ## 🍽️ Optional: restaurant tips from SharePoint (MCP)
 
-After `azd up`: with the `Restaurants` list in place (step 3 of "Before you deploy"), create a SharePoint MCP server in
-the Connector Namespace portal (steps 2–5 in **[samples/README.md](samples/README.md)**), then:
+1. **The list** (before or after `azd up`): `Restaurants` from [samples/restaurants.csv](samples/restaurants.csv)
+   (step 1 in [samples/README.md](samples/README.md)).
+2. **The MCP server** (after `azd up`, because it lives in the Connector Namespace `azd up` creates): steps 2–5 in
+   [samples/README.md](samples/README.md).
+3. **Wire it in:**
+   ```bash
+   azd hooks run postprovision
+   ```
+   Post-provision looks for SharePoint MCP servers in the namespace: one is used automatically, several are listed to
+   pick from. It reads the site URL from the server's configuration and sets `DINING_MCP` and `DINING_SITE`, links the
+   server to the sandbox group, and redeploys the orchestrator; new demos then get the tips.
 
-```bash
-azd env set DINING_MCP <mcp-config-name>
-azd env set DINING_SITE https://<tenant>.sharepoint.com/sites/<site>
-azd hooks run postprovision
-```
+| Setting | Default | Change it when |
+|---|---|---|
+| `DINING_MCP` | found automatically | you have several servers (`azd env set DINING_MCP <name>`), or to turn the feature off: `none` |
+| `DINING_SITE` | read from the MCP server | the server has no Site Address set |
+| `DINING_LIST` | `Restaurants` | your list has another name |
+| `DINING_COLUMNS` | `name=Title,rating=field_1,cuisine=field_2,price=field_3,distance=field_4` | your list's internal column names differ (samples/README.md step 5) |
+
+Change any of them with `azd env set …`, then `azd hooks run postprovision`.
 
 ## 🛠️ Operate
 
